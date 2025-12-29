@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>नया साल 2026 मुबारक हो</title>
+
+<style>
+html,body{
+  margin:0;
+  padding:0;
+  overflow:hidden;
+  background:#000;
+  font-family: Arial, sans-serif;
+  color:#fff;
+  text-align:center;
+}
+
+/* Center Box */
+#box{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  z-index:5;
+  width:100%;
+  padding:20px;
+}
+
+/* Text Styles */
+#sender{
+  font-size:20px;
+  margin-bottom:10px;
+}
+
+#title{
+  font-size:34px;
+  color:#FFD700;
+  text-shadow:0 0 15px gold;
+}
+
+#subtitle{
+  font-size:22px;
+  margin-top:10px;
+}
+
+/* Input & Button */
+input{
+  padding:12px;
+  width:80%;
+  max-width:300px;
+  border-radius:25px;
+  border:none;
+  font-size:16px;
+  text-align:center;
+}
+
+button{
+  margin-top:15px;
+  padding:12px 30px;
+  border:none;
+  border-radius:25px;
+  background:#25D366;
+  color:#fff;
+  font-size:18px;
+}
+
+/* Canvas */
+canvas{
+  position:fixed;
+  top:0;
+  left:0;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<audio id="music" loop>
+  <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_55c69d1a60.mp3" type="audio/mpeg">
+</audio>
+
+<div id="box">
+
+  <!-- INPUT SCREEN -->
+  <div id="inputBox">
+    <h2>🎉 अपना नाम लिखें 🎉</h2>
+    <input id="nameInput" placeholder="अपना नाम यहाँ लिखें">
+    <br>
+    <button onclick="share()">WhatsApp पर भेजें</button>
+  </div>
+
+  <!-- MESSAGE SCREEN -->
+  <div id="messageBox" style="display:none;">
+    <div id="sender"></div>
+
+    <div id="title">
+      🎆 नया साल 2026 मुबारक हो 🎆
+    </div>
+
+    <div id="subtitle">
+      Happy New Year 2026 🎉
+    </div>
+
+    <div style="margin-top:15px;font-size:18px;">
+      🌸 खुशियाँ, सफलता और स्वास्थ्य लेकर आए नया साल 🌸
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* WhatsApp Share */
+function share(){
+  let name=document.getElementById("nameInput").value.trim();
+  if(!name){
+    alert("कृपया अपना नाम लिखें");
+    return;
+  }
+  let url=location.origin+location.pathname+"?name="+encodeURIComponent(name);
+  let msg=`${name} ने आपके लिए 🎉 नया साल 2026 की शुभकामनाएँ भेजी हैं 🎆👇\n${url}`;
+  location.href="https://wa.me/?text="+encodeURIComponent(msg);
+}
+
+/* Read Name from URL */
+let params=new URLSearchParams(location.search);
+if(params.has("name")){
+  let senderName=params.get("name");
+  document.getElementById("inputBox").style.display="none";
+  document.getElementById("messageBox").style.display="block";
+  document.getElementById("sender").innerText=
+    `${senderName} ने आपके लिए नए साल की शुभकामनाएँ भेजी हैं 🎁`;
+
+  document.getElementById("music").play().catch(()=>{
+    document.body.addEventListener("click",()=>{
+      document.getElementById("music").play();
+    });
+  });
+}
+
+/* Fireworks */
+const canvas=document.getElementById("fireworks");
+const ctx=canvas.getContext("2d");
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+
+let particles=[];
+
+function rand(min,max){return Math.random()*(max-min)+min;}
+
+function boom(x,y){
+  const colors=["#ff1744","#ffea00","#00e5ff","#76ff03","#ff9100"];
+  for(let i=0;i<120;i++){
+    particles.push({
+      x:x,
+      y:y,
+      dx:rand(-4,4),
+      dy:rand(-4,4),
+      life:100,
+      color:colors[Math.floor(Math.random()*colors.length)]
+    });
+  }
+}
+
+function animate(){
+  ctx.fillStyle="rgba(0,0,0,0.2)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  particles.forEach((p,i)=>{
+    ctx.fillStyle=p.color;
+    ctx.fillRect(p.x,p.y,3,3);
+    p.x+=p.dx;
+    p.y+=p.dy;
+    p.life--;
+    if(p.life<=0) particles.splice(i,1);
+  });
+
+  requestAnimationFrame(animate);
+}
+
+setInterval(()=>{
+  boom(rand(0,canvas.width),rand(0,canvas.height/2));
+},1200);
+
+animate();
+</script>
+
+</body>
+</html>
